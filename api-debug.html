@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>API Test Debug</title>
+  <style>
+    body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+    .test-section { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    button { background: #10b981; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #059669; }
+    pre { background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    .error { color: #dc2626; }
+    .success { color: #10b981; }
+    .loading { color: #f59e0b; }
+  </style>
+</head>
+<body>
+  <h1>Royal Cow Farm - API Debug Tool</h1>
+  
+  <div class="test-section">
+    <h2>1. Test Connection to SQL Server</h2>
+    <button onclick="testConnection()">Test Health Check</button>
+    <pre id="healthResult"></pre>
+  </div>
+
+  <div class="test-section">
+    <h2>2. Test Dashboard Endpoint</h2>
+    <button onclick="testDashboard()">Fetch Dashboard</button>
+    <pre id="dashboardResult"></pre>
+  </div>
+
+  <div class="test-section">
+    <h2>3. Test Cattle Records</h2>
+    <button onclick="testCattle()">Fetch Cattle</button>
+    <pre id="cattleResult"></pre>
+  </div>
+
+  <div class="test-section">
+    <h2>4. Test Orders</h2>
+    <button onclick="testOrders()">Fetch Orders</button>
+    <pre id="ordersResult"></pre>
+  </div>
+
+  <div class="test-section">
+    <h2>5. Test Add Cattle Record</h2>
+    <input type="text" id="tagInput" placeholder="Tag (e.g., TAG-999)" />
+    <input type="text" id="breedInput" placeholder="Breed (e.g., Angus)" />
+    <input type="text" id="weightInput" placeholder="Weight (e.g., 650 kg)" />
+    <button onclick="testAddCattle()">Add Cattle</button>
+    <pre id="addCattleResult"></pre>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:3000';
+
+    function display(elementId, data, status = 'loading') {
+      const elem = document.getElementById(elementId);
+      elem.textContent = JSON.stringify(data, null, 2);
+      elem.className = status === 'success' ? 'success' : status === 'error' ? 'error' : 'loading';
+    }
+
+    async function testConnection() {
+      display('healthResult', 'Testing...', 'loading');
+      try {
+        const response = await fetch(`${API_URL}/health`);
+        const data = await response.json();
+        display('healthResult', data, 'success');
+      } catch (err) {
+        display('healthResult', { error: err.message, details: 'Cannot connect to backend. Make sure npm start is running.' }, 'error');
+      }
+    }
+
+    async function testDashboard() {
+      display('dashboardResult', 'Loading...', 'loading');
+      try {
+        const response = await fetch(`${API_URL}/api/dashboard`);
+        const data = await response.json();
+        display('dashboardResult', data, response.ok ? 'success' : 'error');
+      } catch (err) {
+        display('dashboardResult', { error: err.message }, 'error');
+      }
+    }
+
+    async function testCattle() {
+      display('cattleResult', 'Loading...', 'loading');
+      try {
+        const response = await fetch(`${API_URL}/api/cattle`);
+        const data = await response.json();
+        display('cattleResult', data, response.ok ? 'success' : 'error');
+      } catch (err) {
+        display('cattleResult', { error: err.message }, 'error');
+      }
+    }
+
+    async function testOrders() {
+      display('ordersResult', 'Loading...', 'loading');
+      try {
+        const response = await fetch(`${API_URL}/api/orders`);
+        const data = await response.json();
+        display('ordersResult', data, response.ok ? 'success' : 'error');
+      } catch (err) {
+        display('ordersResult', { error: err.message }, 'error');
+      }
+    }
+
+    async function testAddCattle() {
+      const tag = document.getElementById('tagInput').value;
+      const breed = document.getElementById('breedInput').value;
+      const weight = document.getElementById('weightInput').value;
+
+      if (!tag || !breed || !weight) {
+        display('addCattleResult', { error: 'Please fill all fields' }, 'error');
+        return;
+      }
+
+      display('addCattleResult', 'Sending...', 'loading');
+      try {
+        const response = await fetch(`${API_URL}/api/cattle`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tag, breed, weight, health: 'Tốt', status: 'Tốt' })
+        });
+        const data = await response.json();
+        display('addCattleResult', data, response.ok ? 'success' : 'error');
+      } catch (err) {
+        display('addCattleResult', { error: err.message }, 'error');
+      }
+    }
+
+    // Auto-test on load
+    console.log('Debug tool loaded. Click buttons to test API endpoints.');
+  </script>
+</body>
+</html>

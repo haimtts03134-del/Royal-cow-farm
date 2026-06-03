@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập khách hàng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../shared/common-style.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="customer-shell auth-shell">
+      <section class="card auth-card auth-form-card">
+        <p class="section-title">Đăng nhập</p>
+        <h1 class="brand-title">Chào mừng khách hàng</h1>
+        <form id="loginForm" class="auth-form">
+          <label class="text-xs" for="emailInput">Email</label>
+          <input id="emailInput" class="input" type="email" placeholder="example@gmail.com" required />
+
+          <label class="text-xs" for="passwordInput">Mật khẩu</label>
+          <input id="passwordInput" class="input" type="password" placeholder="Nhập mật khẩu" required />
+
+          <button class="button button-primary" type="submit">Đăng nhập</button>
+          <p class="auth-footer">Chưa có tài khoản? <a href="register.html">Đăng ký ngay</a></p>
+          <p id="errorMessage" class="error-text"></p>
+        </form>
+      </section>
+    </main>
+    <div id="customerAlert" class="breed-alert" role="status" aria-live="polite"></div>
+    <script src="../shared/api.js"></script>
+    <script src="customer.js"></script>
+  </body>
+</html>

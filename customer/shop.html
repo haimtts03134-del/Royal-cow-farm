@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cửa hàng Royal Cow Farm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../shared/common-style.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="customer-shop-shell">
+      <aside class="customer-sidebar card">
+        <div class="sidebar-header">
+          <div>
+            <p class="section-title">Xin chào,</p>
+            <h2 id="welcomeName" class="card-title">Khách hàng</h2>
+          </div>
+          <button class="button button-secondary" type="button" id="logoutButton">Đăng xuất</button>
+        </div>
+
+        <div class="cart-panel card">
+          <p class="section-title">Giỏ hàng</p>
+          <div id="cartItems"></div>
+          <div class="cart-summary">
+            <span>Tổng</span>
+            <strong id="cartTotal">0 đ</strong>
+          </div>
+          <button class="button button-primary w-full" type="button" id="checkoutButton">Thanh toán giỏ hàng</button>
+        </div>
+      </aside>
+
+      <main class="shop-main">
+        <section class="card shop-hero">
+          <div>
+            <p class="section-title">Cửa hàng giống bò</p>
+            <h1 class="brand-title">Chọn giống phù hợp</h1>
+            <p class="card-subtitle">Chọn giống, thêm vào giỏ hàng hoặc thanh toán ngay để tiến hành đặt mua.</p>
+          </div>
+          <input id="searchInput" class="input" type="search" placeholder="Tìm kiếm giống bò..." />
+        </section>
+
+        <section class="card">
+          <div class="section-title">Danh sách giống</div>
+          <div class="breed-grid" id="breedStoreGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="customerAlert" class="breed-alert" role="status" aria-live="polite"></div>
+    <script src="../shared/api.js"></script>
+    <script src="customer.js"></script>
+  </body>
+</html>

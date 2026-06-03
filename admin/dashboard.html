@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý bò hiện đại</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../shared/common-style.css" />
+    <link rel="stylesheet" href="admin-style.css" />
+    <script src="../shared/api.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar page-card">
+        <div class="logo">ROYAL COW FARM</div>
+        <nav class="nav-list" aria-label="Điều hướng Admin">
+          <a class="nav-item active" href="#" data-page="dashboard">
+            <span class="icon">🏠</span>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" href="#" data-page="cattle">
+            <span class="icon">🐄</span>
+            <span>Đàn bò</span>
+          </a>
+          <a class="nav-item" href="#" data-page="orders">
+            <span class="icon">📦</span>
+            <span>Đơn hàng</span>
+          </a>
+          <a class="nav-item" href="#" data-page="partners">
+            <span class="icon">🤝</span>
+            <span>Đối tác</span>
+          </a>
+          <a class="nav-item" href="#" data-page="reports">
+            <span class="icon">📊</span>
+            <span>Báo cáo</span>
+          </a>
+          <a class="nav-item" href="#" data-page="settings">
+            <span class="icon">⚙️</span>
+            <span>Cài đặt</span>
+          </a>
+        </nav>
+      </aside>
+
+      <main class="page-grid">
+        <header class="topbar">
+          <div>
+            <p class="role-pill">Vai trò: Admin</p>
+            <h1 class="brand-title">Quản lý bò hiện đại</h1>
+          </div>
+
+          <div class="topbar-right">
+            <div class="search-wrapper">
+              <input type="search" placeholder="Tìm kiếm giao dịch, đàn bò…" aria-label="Tìm kiếm" />
+            </div>
+            <div class="notification-pill">Thông báo</div>
+            <div class="avatar-pill">AN</div>
+            <div class="topbar-chip">ROYAL COW FARM</div>
+            <button class="button button-secondary" type="button" onclick="logout()">Đăng xuất</button>
+          </div>
+        </header>
+
+        <div id="page-dashboard" class="page-panel">
+          <section class="section-row">
+          <div class="card">
+            <div class="card-title">Tổng quan tài chính</div>
+            <p class="card-subtitle">Theo dõi doanh thu xuất chuồng và kiểm soát định giá hợp đồng.</p>
+
+            <div class="metric-grid mt-8">
+              <article class="metric-card">
+                <div>
+                  <p class="metric-label">Doanh thu xuất chuồng</p>
+                  <p id="revenueValue" class="metric-value">2.4 tỷ VNĐ</p>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <p class="metric-note">Có thể chỉnh sửa bởi Admin.</p>
+                  <button id="editRevenueButton" class="button button-primary" type="button">Chỉnh sửa</button>
+                </div>
+              </article>
+
+              <article class="metric-card">
+                <div>
+                  <p class="metric-label">Tổng số con bò</p>
+                  <p id="dashboardTotalCattle" class="metric-value">1.700 con bò</p>
+                </div>
+                <p class="metric-note">Số lượng con bò trong hệ thống.</p>
+              </article>
+
+              <article class="metric-card">
+                <div>
+                  <p class="metric-label">Hợp đồng đang xử lý</p>
+                  <p class="metric-value">18</p>
+                </div>
+                <p class="metric-note">Giám sát trạng thái đơn hàng cao nhất.</p>
+              </article>
+
+              <article class="metric-card">
+                <div>
+                  <p class="metric-label">Đối tác ưu tiên</p>
+                  <p class="metric-value">6</p>
+                </div>
+                <p class="metric-note">Kết nối với chuỗi phân phối an toàn.</p>
+              </article>
+            </div>
+          </div>
+
+          <aside class="card">
+            <p class="section-title">Chọn giống nổi bật</p>
+            <div class="breed-grid" id="adminBreedGrid"></div>
+          </aside>
+        </section>
+
+        <section class="card">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="section-title">Lịch sử giao dịch</p>
+              <h2 class="card-title">Toàn bộ lịch sử hợp đồng</h2>
+            </div>
+            <span class="topbar-chip">Quyền truy cập Admin</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="table" id="transactionHistoryTable">
+              <thead>
+                <tr>
+                  <th>Mã giao dịch</th>
+                  <th>Ngày</th>
+                  <th>Giống bò</th>
+                  <th>Khách hàng</th>
+                  <th>Giá trị hợp đồng</th>
+                  <th>Trạng thái</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="transactionHistoryBody">
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section id="page-cattle" class="card hidden page-panel">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <p class="section-title">Đàn bò</p>
+            <h2 class="card-title">Quản lý chi tiết đàn bò</h2>
+          </div>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-[1fr_auto] mb-6">
+          <div class="card p-5">
+            <p class="font-semibold mb-3">Thêm / cập nhật giống</p>
+            <div class="grid gap-3">
+              <input id="newBreedName" class="input" type="text" placeholder="Tên giống (ví dụ: Angus)" />
+              <input id="newBreedCount" class="input" type="number" min="0" placeholder="Số lượng đầu" />
+              <input id="newBreedSubtitle" class="input" type="text" placeholder="Mô tả ngắn" />
+              <button class="button button-primary" type="button" onclick="addAdminBreed()">Thêm giống mới</button>
+            </div>
+          </div>
+          <aside class="card p-5">
+            <p class="font-semibold mb-3">Tổng số con bò</p>
+            <p id="adminBreedCountSummary" class="metric-value text-3xl">0 con bò</p>
+            <p class="metric-note">Các giống được chia sẻ và hiển thị cho bên Staff.</p>
+          </aside>
+        </div>
+
+        <div class="overflow-x-auto mb-6">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Giống</th>
+                <th>Số lượng</th>
+                <th>Mô tả</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="breedManagementBody"></tbody>
+          </table>
+        </div>
+
+        <section class="card">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <div>
+              <p class="section-title">Bản ghi đàn bò</p>
+              <h2 class="card-title">Tag và sức khỏe</h2>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Tag ID</th>
+                  <th>Giống</th>
+                  <th>Cân nặng</th>
+                  <th>Sức khỏe</th>
+                  <th>Trạng thái</th>
+                  <th>Ngày kiểm tra</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="adminFleetTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-orders" class="card hidden page-panel">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <p class="section-title">Đơn hàng</p>
+            <h2 class="card-title">Kiểm soát đơn hàng xuất chuồng</h2>
+          </div>
+          <button class="button button-primary" type="button" onclick="openContractModal()">Thêm hợp đồng</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Đơn hàng</th>
+                <th>Khách hàng</th>
+                <th>Giống bò</th>
+                <th>Ngày giao dự kiến</th>
+                <th>Trạng thái</th>
+                <th>Giá trị</th>
+                <th>Ghi chú</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="page-partners" class="card hidden page-panel">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <p class="section-title">Đối tác</p>
+            <h2 class="card-title">Danh sách đối tác và hợp tác</h2>
+          </div>
+          <button class="button button-primary" type="button" onclick="openPartnerModal()">Thêm đối tác</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Mã ĐT</th>
+                <th>Tên đối tác</th>
+                <th>Loại</th>
+                <th>Liên hệ</th>
+                <th>Ngày tạo</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="partnersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="page-reports" class="card hidden page-panel">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <p class="section-title">Báo cáo</p>
+            <h2 class="card-title">Báo cáo doanh thu & tiến trình</h2>
+          </div>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card">
+            <p class="metric-label">Tăng trưởng tháng</p>
+            <p class="metric-value">+14%</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-label">Lợi nhuận ròng</p>
+            <p class="metric-value">2.95 tỷ VNĐ</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-label">Hợp đồng mới</p>
+            <p class="metric-value">5</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="page-settings" class="card hidden page-panel">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <p class="section-title">Cài đặt</p>
+            <h2 class="card-title">Thiết lập tài khoản và hệ thống</h2>
+          </div>
+        </div>
+        <div class="grid gap-6">
+          <article class="metric-card">
+            <p class="metric-label">Thông tin tài khoản</p>
+            <p class="metric-note">Thay đổi avatar, email và tên hiển thị.</p>
+          </article>
+          <article class="metric-card">
+            <p class="metric-label">Bảo mật</p>
+            <p class="metric-note">Quản lý mật khẩu và kích hoạt phiên làm việc.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+    <div id="breedAlert" class="breed-alert" role="status" aria-live="polite"></div>
+
+    <div id="revenueModal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 class="modal-title">Chỉnh sửa doanh thu</h2>
+          <button class="button-ghost" type="button" onclick="closeRevenueModal()">Đóng</button>
+        </div>
+        <div class="modal-body">
+          <div>
+            <label class="text-xs" for="revenueInput">Giá trị hiện tại</label>
+            <input id="revenueInput" class="input" type="text" value="2.4 tỷ VNĐ" />
+          </div>
+          <p class="admin-form-note">Thay đổi giá trị doanh thu xuất chuồng theo báo cáo hợp đồng mới nhất.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="button-secondary" type="button" onclick="closeRevenueModal()">Hủy</button>
+          <button class="button-primary" type="button" onclick="saveRevenue()">Lưu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="contractModal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 class="modal-title">Thêm / Sửa hợp đồng</h2>
+          <button class="button-ghost" type="button" onclick="closeContractModal()">Đóng</button>
+        </div>
+        <div class="modal-body">
+          <input id="contractIndex" type="hidden" />
+          <div class="form-group">
+            <label class="form-label" for="contractCustomer">Khách hàng</label>
+            <input id="contractCustomer" class="input" type="text" placeholder="Tên khách hàng" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contractAmount">Giá trị hợp đồng</label>
+            <input id="contractAmount" class="input" type="text" placeholder="Số tiền (ví dụ: 1.2 tỷ hoặc 420000000)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contractBreedRequired">Giống bò cần mua</label>
+            <select id="contractBreedRequired" class="input">
+              <option value="">-- Chọn giống --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contractEstimatedDeliveryDate">Ngày dự kiến giao</label>
+            <input id="contractEstimatedDeliveryDate" class="input" type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contractNote">Ghi chú</label>
+            <textarea id="contractNote" class="input" rows="3" placeholder="Nhập ghi chú (ví dụ: yêu cầu vận chuyển, điều kiện...)" ></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contractStatus">Trạng thái</label>
+            <select id="contractStatus" class="input">
+              <option>Đang xử lý</option>
+              <option>Đã xác nhận</option>
+              <option>Đã hoàn tất</option>
+            </select>
+          </div>
+          <p class="admin-form-note">Thêm hoặc chỉnh sửa hợp đồng và lưu vào database chung.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="button-secondary" type="button" onclick="closeContractModal()">Hủy</button>
+          <button class="button-primary" type="button" onclick="saveContract()">Lưu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="partnerModal" class="modal-backdrop" aria-hidden="true">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 class="modal-title">Thêm / Sửa đối tác</h2>
+          <button class="button-ghost" type="button" onclick="closePartnerModal()">Đóng</button>
+        </div>
+        <div class="modal-body">
+          <input id="partnerIndex" type="hidden" />
+          <div class="form-group">
+            <label class="form-label" for="partnerName">Tên đối tác</label>
+            <input id="partnerName" class="input" type="text" placeholder="Tên đối tác" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="partnerType">Loại đối tác</label>
+            <select id="partnerType" class="input">
+              <option value="Khách hàng">Khách hàng</option>
+              <option value="Nhà hàng">Nhà hàng</option>
+              <option value="Distributor">Distributor</option>
+              <option value="Trang trại">Trang trại</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="partnerContact">Liên hệ</label>
+            <input id="partnerContact" class="input" type="text" placeholder="Số điện thoại hoặc email" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="partnerCreatedDate">Ngày tạo</label>
+            <input id="partnerCreatedDate" class="input" type="date" />
+          </div>
+          <p class="admin-form-note">Thêm hoặc chỉnh sửa thông tin đối tác.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="button-secondary" type="button" onclick="closePartnerModal()">Hủy</button>
+          <button class="button-primary" type="button" onclick="savePartner()">Lưu</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="admin-script.js"></script>
+  </body>
+</html>

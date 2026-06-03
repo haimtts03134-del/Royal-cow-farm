@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Royal Cow Farm - Khách hàng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../shared/common-style.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="customer-shell">
+      <section class="card auth-card">
+        <p class="section-title">Royal Cow Farm</p>
+        <h1 class="brand-title">Mua giống bò trực tuyến</h1>
+        <p class="card-subtitle">Đăng ký hoặc đăng nhập để xem giống bò, thêm giỏ hàng và thanh toán nhanh chóng.</p>
+        <div class="button-row">
+          <a class="button button-primary" href="login.html">Đăng nhập</a>
+          <a class="button button-secondary" href="register.html">Đăng ký</a>
+        </div>
+      </section>
+
+      <section class="card showcase-card">
+        <div class="section-title">Giống bò nổi bật</div>
+        <div class="breed-grid" id="landingBreedGrid"></div>
+      </section>
+    </main>
+
+    <div id="customerAlert" class="breed-alert" role="status" aria-live="polite"></div>
+    <script src="../shared/api.js"></script>
+    <script src="customer.js"></script>
+    <script>
+      async function loadLandingBreeds() {
+        const breeds = await fetchBreeds();
+        const grid = document.getElementById('landingBreedGrid');
+        if (!grid) return;
+        grid.innerHTML = breeds
+          .slice(0, 6)
+          .map((breed) => `
+            <article class="breed-card customer-breed-card">
+              <p class="breed-name">${breed.name}</p>
+              <p class="breed-subtitle">${breed.subtitle || 'Giống bò chất lượng cao.'}</p>
+              <div class="breed-meta">
+                <span>Kho: ${breed.quantity ?? 0} con</span>
+                <span>${formatCurrency(getBreedPrice(breed.name))}</span>
+              </div>
+            </article>
+          `)
+          .join('');
+      }
+      document.addEventListener('DOMContentLoaded', loadLandingBreeds);
+    </script>
+  </body>
+</html>
